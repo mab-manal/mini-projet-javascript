@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Application</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: #333; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .nav-horizontal { background: #f4f4f4; padding: 10px; display: flex; gap: 15px; border-bottom: 1px solid #ddd; }
+        .main-container { display: flex; flex: 1; }
+        .nav-vertical { background: #fdfdfd; width: 200px; padding: 15px; border-right: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
+        .content-section { flex: 1; padding: 20px; }
+        footer { background: #222; color: #ccc; text-align: center; padding: 15px; font-size: 13px; }
+        .menu-link { color: #0066cc; cursor: pointer; text-decoration: underline; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section (D.Header) -->
+     <header class="app-header">
+    <div class="logo-container">
+        <img src="https://images.seeklogo.com/logo-png/25/1/ofppt-logo-png_seeklogo-258719.png" alt="Logo OFPPT" class="app-logo">
+    </div>
+    
+    <div class="user-info">
+        <span id="user-fullname">Rose Funk</span> <button id="btn-logout">Se Déconnecter</button>
+    </div>
+</header>
+    <header id="mainHeader">
+        <div style="font-weight: bold;">[LOGO]</div>
+        <div>
+            <span id="userGreeting"></span> 
+            <button id="logoutBtn" style="margin-left:15px; background:red; color:white; border:none; padding:5px 10px; cursor:pointer;">Se Déconnecter</button>
+        </div>
+    </header>
+
+    <!-- Navigation Horizontale (D.NavigationBar) -->
+    <div class="nav-horizontal" id="navH"></div>
+
+    <div class="main-container">
+        <!-- Navigation Verticale (D.Index) -->
+        <div class="nav-vertical" id="navV"></div>
+
+        <!-- Content Section (D.Content) -->
+        <main class="content-section" id="contentArea">
+            <!-- Hna fin ghadi it-afficha l-pages dynamics -->
+        </main>
+    </div>
+
+    <!-- Footer Section (D.Footer) -->
+    <footer>
+        <p>Adresse: ISTA Hay Salam, Sale | Suivez-nous sur les réseaux sociaux</p>
+    </footer>
+
+<script>
+// Vérifier la connexion
+const currentUser = JSON.parse(sessionStorage.getItem('user'));
+if (!currentUser) {
+    window.location.href = "index.html";
+}
+
+// Configuration initiale de la couleur d'arrière-plan (D.Layout)
+document.body.style.backgroundColor = currentUser.couleur || "#ffffff";
+
+// Header Info (D.Header.2)
+document.getElementById('userGreeting').textContent = `${currentUser.nom} ${currentUser.prenom}`;
+
+// Gestion Déconnexion (D.Header.3)
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem('user');
+    window.location.href = "login.html";
+});
+
+// Définir les Menus selon le Rôle (D.NavigationBar & Index)
+const isAdmin = currentUser.admin === true || currentUser.admin === "true";
+
+const menuItems = [
+    { text: "Accueil", action: showAccueil, admin: true, visiteur: true },
+    { text: "Voir Mon Profile", action: showProfile, admin: true, visiteur: true },
+    { text: "ModifierCouleur", action: showModifierCouleur, admin: true, visiteur: true },
+    { text: "Liste Utilisateurs", action: showListeUtilisateurs, admin: true, visiteur: false },
+    { text: "Demandes", action: showDemandes, admin: true, visiteur: true }
+];
+
+// Générer les menus horizontal et vertical
+function buildMenus() {
+    const navH = document.getElementById('navH');
+    const navV = document.getElementById('navV');
+    
+    menuItems.forEach(item => {
+        const allowed = isAdmin ? item.admin : item.visiteur;
+        if (allowed) {
+            const linkH = document.createElement('span');
+            linkH.className = "menu-link";
+            linkH.textContent = item.text;
+            linkH.onclick = item.action;
+            navH.appendChild(linkH);
+
+            const linkV = document.createElement('span');
+            linkV.className = "menu-link";
+            linkV.textContent = item.text;
+            linkV.onclick = item.action;
+            navV.appendChild(linkV);
+        }
+    });
+}
+
+const contentArea = document.getElementById('contentArea');
+
+// --- PAGES RENDERING FUNCTIONS ---
+
+function showAccueil() {
+    contentArea.innerHTML = `<h2>Accueil</h2><p>Bienvenue dans votre espace, ${currentUser.prenom} !</p>`;
+}
+
+function showProfile() {
+    contentArea.innerHTML = `
+        <h2>Mon Profil (Lecture seule)</h2>
+        <p><b>Nom:</b> ${currentUser.nom}</p>
+        <p><b>Prénom:</b> ${currentUser.prenom}</p>
+        <p><b>Pseudo:</b> ${currentUser.pseudo}</p>
+        <p><b>Âge:</b> ${currentUser.age}</p>
+        <p><b>Email:</b> ${currentUser.email}</p>
+        <p><b>Pays:</b> ${currentUser.Pays}</p>
+    `;
+}
+
+function showModifierCouleur() {
+    // Condition Visiteur < 15 ans
+    if (!isAdmin && parseInt(currentUser.age) < 15) {
+        contentArea.innerHTML = `<h2>Modifier Couleur</h2><p style="color:red;">Désolé, cette option n'est pas disponible pour les visiteurs de moins de 15 ans.</p>`;
+        return;
+    }
+
+    contentArea.innerHTML = `
+        <h2>Modifier ma Couleur Préférée</h2>
+        <p>Couleur actuelle: <b>${currentUser.couleur}</b></p>
+        <select id="newColor">
+            <option value="maroon">Maroon</option>
+            <option value="lightblue">Light Blue</option>
+            <option value="lightgreen">Light Green</option>
+            <option value="gold">Gold</option>
+        </select>
+        <button onclick="updateColor()" style="margin-left:10px;">Valider</button>
+    `;
+}
+
+function updateColor() {
+    const selectedColor = document.getElementById('newColor').value;
+    
+    // Appel API PUT
+    fetch(`https://670ed5b73e7151861655eaa3.mockapi.io/Stagiaire/${currentUser.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ couleur: selectedColor })
+    })
+    .then(res => {
+        if(res.ok) {
+            currentUser.couleur = selectedColor;
+            sessionStorage.setItem('user', JSON.stringify(currentUser)); // Update local storage
+            document.body.style.backgroundColor = selectedColor; // Change live color
+            alert("Couleur mise à jour !");
+            showModifierCouleur();
+        }
+    });
+}
+
+function showListeUtilisateurs() {
+    contentArea.innerHTML = `<h2>Liste des Utilisateurs</h2><p>Chargement...</p>`;
+    fetch(`https://670ed5b73e7151861655eaa3.mockapi.io/Stagiaire`)
+        .then(res => res.json())
+        .then(users => {
+            let html = `<table border="1" cellpadding="8" style="border-collapse:collapse; width:100%;">
+                <tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Admin</th><th>Actions</th></tr>`;
+            users.forEach(u => {
+                html += `<tr>
+                    <td>${u.id}</td>
+                    <td>${u.nom}</td>
+                    <td>${u.prenom}</td>
+                    <td>${u.admin}</td>
+                    <td><button onclick="deleteUser('${u.id}')">Supprimer</button></td>
+                </tr>`;
+            });
+            html += `</table>`;
+            contentArea.innerHTML = html;
+        });
+}
+
+function deleteUser(id) {
+    if(confirm("Supprimer cet utilisateur ?")) {
+        fetch(`https://670ed5b73e7151861655eaa3.mockapi.io/Stagiaire/${id}`, { method: 'DELETE' })
+        .then(() => showListeUtilisateurs());
+    }
+}
+
+// --- PARTIE E: GESTION DES DEMANDES ---
+// On va stocker les demandes simulées dans le localStorage car l'API mock n'a pas de route spécifique de base pour ça.
+function showDemandes() {
+    let demandes = JSON.parse(localStorage.getItem('demandes')) || [];
+    
+    if (!isAdmin) {
+        // Vue Visiteur
+        let mesDemandes = demandes.filter(d => d.userId === currentUser.id);
+        let listHtml = mesDemandes.map(d => `
+            <li>
+                <b>${d.titre}</b>: ${d.desc} [Statut: <b>${d.statut}</b>]
+                ${d.statut === 'En attente' ? `<button onclick="annulerDemande(${d.id})">Annuler</button>` : ''}
+            </li>
+        `).join('');
+
+        contentArea.innerHTML = `
+            <h2>Mes Demandes</h2>
+            <form id="demandeForm" onsubmit="creerDemande(event)" style="margin-bottom:20px;">
+                <input type="text" id="dTitre" placeholder="Titre" required><br><br>
+                <textarea id="dDesc" placeholder="Description" required></textarea><br><br>
+                <button type="submit">Ajouter Demande</button>
+            </form>
+            <h3>Liste de mes demandes :</h3>
+            <ul>${listHtml || 'Aucune demande.'}</ul>
+        `;
+    } else {
+        // Vue Admin
+        let listHtml = demandes.map(d => `
+            <li>
+                User ID ${d.userId} - <b>${d.titre}</b>: ${d.desc} [Statut: <b>${d.statut}</b>]
+                <button onclick="changerStatut(${d.id}, 'Approuvée')">Accepter</button>
+                <button onclick="changerStatut(${d.id}, 'Rejetée')">Rejeter</button>
+            </li>
+        `).join('');
+        contentArea.innerHTML = `<h2>Gérer les Demandes (Admin)</h2><ul>${listHtml || 'Aucune demande générale.'}</ul>`;
+    }
+}
+
+window.creerDemande = function(e) {
+    e.preventDefault();
+    let demandes = JSON.parse(localStorage.getItem('demandes')) || [];
+    demandes.push({
+        id: Date.now(),
+        userId: currentUser.id,
+        titre: document.getElementById('dTitre').value,
+        desc: document.getElementById('dDesc').value,
+        statut: 'En attente'
+    });
+    localStorage.setItem('demandes', JSON.stringify(demandes));
+    showDemandes();
+};
+
+window.annulerDemande = function(id) {
+    let demandes = JSON.parse(localStorage.getItem('demandes')) || [];
+    demandes = demandes.filter(d => d.id !== id);
+    localStorage.setItem('demandes', JSON.stringify(demandes));
+    showDemandes();
+};
+
+window.changerStatut = function(id, nouveauStatut) {
+    let demandes = JSON.parse(localStorage.getItem('demandes')) || [];
+    let d = demandes.find(x => x.id === id);
+    if(d) d.statut = nouveauStatut;
+    localStorage.setItem('demandes', JSON.stringify(demandes));
+    showDemandes();
+};
+
+// Lancement global
+buildMenus();
+showAccueil();
+</script>
+</body>
+</html>

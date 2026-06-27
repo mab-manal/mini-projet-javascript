@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mini-Projet JS</title>
+    <style>
+        body {
+            background-color: #76ba5a; /* Khdar kima f l-image */
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 320px;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            background: #f5f5f5;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-login:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .links {
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .links a {
+            color: #999;
+            text-decoration: none;
+        }
+        #error-list {
+            color: red;
+            text-align: left;
+            font-size: 13px;
+            padding-left: 20px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <form id="loginForm">
+        <div class="input-group">
+            <input type="text" id="username" placeholder="username">
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" placeholder="password">
+        </div>
+        
+        <!-- Condition 6: Se Rappeler de moi -->
+        <div class="remember-me">
+            <input type="checkbox" id="rememberMe">
+            <label for="rememberMe">Se Rappeler de moi</label>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn-login">LOGIN</button>
+    </form>
+
+    <div class="links">
+        <!-- Condition 5: Lien CreateAccount -->
+        <a href="create-account.html">Not registered? Create an account</a>
+    </div>
+
+    <!-- Condition 4: Liste des erreurs (ul) -->
+    <ul id="error-list"></ul>
+</div>
+
+<script src="login.js"></script>
+</body>
+</html>
